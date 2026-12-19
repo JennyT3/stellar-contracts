@@ -286,7 +286,9 @@ impl RWA {
 
         // frozen tokens cannot be greater than total balance, necessary checks
         // are done in state changing functions
-        total_balance - frozen_tokens
+        total_balance
+            .checked_sub(frozen_tokens)
+            .unwrap_or_else(|| panic_with_error!(e, RWAError::Arithmetic))
     }
 
     /// Captures an [`AccountSnapshot`] of `address` from the token's current
@@ -494,7 +496,10 @@ impl RWA {
         // Check if we need to unfreeze tokens to complete the burn. The
         // snapshot is still current: nothing has mutated the balance or
         // frozen amount since it was captured.
-        let free_tokens = from_snapshot.balance - from_snapshot.frozen;
+        let free_tokens = from_snapshot
+            .balance
+            .checked_sub(from_snapshot.frozen)
+            .unwrap_or_else(|| panic_with_error!(e, RWAError::Arithmetic));
         if free_tokens < amount {
             let tokens_to_unfreeze = amount - free_tokens;
             let new_frozen = from_snapshot.frozen - tokens_to_unfreeze;
@@ -698,7 +703,9 @@ impl RWA {
 
         let current_balance = Base::balance(e, user_address);
         let current_frozen = Self::get_frozen_tokens(e, user_address);
-        let new_frozen = current_frozen + amount;
+        let new_frozen = current_frozen
+            .checked_add(amount)
+            .unwrap_or_else(|| panic_with_error!(e, RWAError::Arithmetic));
 
         if new_frozen > current_balance {
             panic_with_error!(e, RWAError::InsufficientBalance);
@@ -1413,7 +1420,10 @@ impl RWA {
         // Check if we need to unfreeze tokens to complete the transfer. The
         // snapshot is still current: nothing has mutated the balance or
         // frozen amount since it was captured.
-        let free_tokens = from_snapshot.balance - from_snapshot.frozen;
+        let free_tokens = from_snapshot
+            .balance
+            .checked_sub(from_snapshot.frozen)
+            .unwrap_or_else(|| panic_with_error!(e, RWAError::Arithmetic));
         if free_tokens < amount {
             let tokens_to_unfreeze = amount - free_tokens;
             let new_frozen = from_snapshot.frozen - tokens_to_unfreeze;

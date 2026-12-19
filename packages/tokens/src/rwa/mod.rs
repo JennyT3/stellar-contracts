@@ -836,6 +836,8 @@ pub enum RWAError {
     IdentityMismatch = 313,
     /// Indicates the parallel arrays of a batch call have different lengths.
     BatchSizeMismatch = 314,
+    /// Indicates an arithmetic overflow or underflow.
+    Arithmetic = 315,
 }
 
 // ################## CONSTANTS ##################
